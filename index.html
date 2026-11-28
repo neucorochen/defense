@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AeroCats: Желейная База</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Верхняя панель ресурсов -->
+  <header class="aero-panel top-bar">
+    <div class="stat">🪙 <span id="res-coins">120</span></div>
+    <div class="stat">🪵 <span id="res-wood">60</span></div>
+    <div class="stat">💎 <span id="res-stone">40</span></div>
+    <div class="stat">🍓 <span id="res-food">50</span></div>
+    <div class="stat power">⚡ Сила: <span id="res-power">0</span></div>
+  </header>
+
+  <!-- Нижняя панель действий -->
+  <footer class="aero-panel bottom-bar">
+    <div class="btn-group">
+      <button class="aero-btn" data-spawn="worker">🐱 Рабочий (30🪙)</button>
+      <button class="aero-btn" data-spawn="ranged">🫧 Пузырь-боец (60🪙)</button>
+      <button class="aero-btn" data-spawn="melee">🌵 Кактус (55🪙)</button>
+    </div>
+    <div class="btn-group">
+      <button class="aero-btn build" data-build="farm">🌱 Ферма (40🪵)</button>
+      <button class="aero-btn build" data-build="pen">🐟 Загон (50🪵 20💎)</button>
+      <button class="aero-btn build" data-build="storage">🫧 Склад (60🪵 30💎)</button>
+      <button class="aero-btn build" data-build="tower">🗼 Башня (50🪵 50💎)</button>
+      <button class="aero-btn raid" id="raidBtn" disabled>⚔️ Рейд (нужно 100⚡)</button>
+    </div>
+  </footer>
+
+  <!-- Контекстное меню профессий (ПКМ / долгое нажатие на телефоне) -->
+  <div id="jobMenu" class="aero-panel job-menu hidden">
+    <div class="menu-title">Профессия котика</div>
+    <button class="aero-btn" data-job="idle">🍓 Собиратель</button>
+    <button class="aero-btn" data-job="builder">👷 Строитель</button>
+    <button class="aero-btn" data-job="miner">⛏️ Копатель</button>
+    <button class="aero-btn" data-job="lumberjack">🪓 Дровосек</button>
+  </div>
+
+  <!-- Баннер режима рейда -->
+  <div id="raidBanner" class="aero-panel raid-banner hidden">
+    <span id="raidTargetName">Рейд на базу игрока</span>
+    <button class="aero-btn" id="retreatBtn">🏠 Вернуться домой</button>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
