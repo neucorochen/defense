@@ -1,0 +1,146 @@
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: radial-gradient(circle at 30% 20%, #a8ff78, #78ffd6 45%, #38b6ff 100%);
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none; /* отключаем скролл браузера на телефонах */
+}
+
+/* Глянцевые стеклянные панели Frutiger Aero */
+.aero-panel {
+  position: fixed;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(210, 245, 255, 0.55) 50%, rgba(160, 230, 255, 0.65) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(0, 110, 160, 0.25), inset 0 2px 3px rgba(255, 255, 255, 0.9);
+  color: #064663;
+  z-index: 10;
+}
+
+.top-bar {
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+  padding: 8px 18px;
+  font-weight: 700;
+  font-size: 15px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 96vw;
+}
+
+.stat.power {
+  color: #0077b6;
+}
+
+.bottom-bar {
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  max-width: 96vw;
+}
+
+.btn-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Глянцевые кнопки с бликом сверху */
+.aero-btn {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  padding: 7px 13px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #033f63;
+  cursor: pointer;
+  background: linear-gradient(180deg, #ffffff 0%, #d2f8ff 48%, #8be8ff 52%, #b5f3ff 100%);
+  box-shadow: 0 3px 8px rgba(0, 120, 170, 0.25), inset 0 1px 1px #fff;
+  transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s;
+}
+
+.aero-btn:active {
+  transform: scale(0.92, 1.08); /* желейный отклик UI */
+}
+
+.aero-btn.build {
+  background: linear-gradient(180deg, #ffffff 0%, #e0ffd4 48%, #9ef078 52%, #c9ffb0 100%);
+}
+
+.aero-btn.raid {
+  background: linear-gradient(180deg, #fff5d6 0%, #ffd56b 48%, #ffae00 52%, #ffd873 100%);
+}
+
+.aero-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+}
+
+.aero-btn.active-mode {
+  outline: 3px solid #00c4ff;
+}
+
+/* Меню профессий */
+.job-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  min-width: 155px;
+  z-index: 20;
+}
+
+.menu-title {
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  opacity: 0.8;
+}
+
+.raid-banner {
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  font-weight: 700;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  .top-bar { font-size: 13px; gap: 8px; padding: 6px 10px; }
+  .aero-btn { font-size: 12px; padding: 6px 10px; }
+}
