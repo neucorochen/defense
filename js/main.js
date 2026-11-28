@@ -6,6 +6,8 @@ import { AuthManager } from './auth.js';
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const jobMenu = document.getElementById('jobMenu');
+const accountMenu = document.getElementById('accountMenu');
+const actionPanel = document.getElementById('actionPanel');
 const auth = new AuthManager();
 
 // Загрузка спрайтов с поддержкой русских имён и пробелов
@@ -111,6 +113,7 @@ canvas.addEventListener('contextmenu', e => {
 canvas.addEventListener('pointerdown', e => {
   if (e.button === 2) return;
   jobMenu.classList.add('hidden');
+  accountMenu.classList.add('hidden');
   const worldPos = screenToWorld(e.clientX, e.clientY);
 
   if (state.buildMode) {
@@ -151,6 +154,14 @@ window.addEventListener('pointerup', () => {
 });
 
 // --- КНОПКИ UI ---
+document.getElementById('accountBtn').addEventListener('click', () => {
+  accountMenu.classList.toggle('hidden');
+});
+
+document.getElementById('shopBtn').addEventListener('click', () => {
+  actionPanel.classList.toggle('hidden');
+});
+
 jobMenu.addEventListener('click', e => {
   const job = e.target.dataset.job;
   if (job && state.selectedCat) {
@@ -177,6 +188,7 @@ document.querySelectorAll('[data-build]').forEach(btn => {
     document.querySelectorAll('.build').forEach(b =>
       b.classList.toggle('active-mode', b.dataset.build === state.buildMode)
     );
+    if (state.buildMode) actionPanel.classList.add('hidden');
   });
 });
 
@@ -218,7 +230,6 @@ function update(dt) {
     state.res.food = Math.max(0, state.res.food - eaten);
   }
 
-  // Если еды нет, котики устают и работают в 2 раза медленнее
   const speedMult = state.res.food > 0 ? 1 : 0.5;
 
   // 4. ИИ котиков
@@ -234,7 +245,6 @@ function update(dt) {
       } else if (c.job === 'lumberjack') {
         ({ best: target, dist } = findNearest(c, state.nodes, n => n.kind === 'tree'));
       } else {
-        // Собиратель ищет кусты, на которых есть ягоды
         ({ best: target, dist } = findNearest(c, state.nodes, n => n.kind === 'berry' && n.hasBerries));
       }
 
@@ -255,10 +265,17 @@ function update(dt) {
               target.hp = Math.min(target.maxHp, target.hp + 35);
               if (target.hp >= target.maxHp) target.built = true;
             } else if (c.job === 'miner') {
-              addResource('ore', 6);
-              addResource('coins', 4);
+              addResource('ore', 1);
+              addResource('coins', 1);
+              if (target.hit()) {
+                state.nodes = state.nodes.filter(n => n !== target);
+              }
             } else if (c.job === 'lumberjack') {
-              addResource('wood', 7);
+              addResource('wood', 1);
+              addResource('coins', 1);
+              if (target.hit()) {
+                state.nodes = state.nodes.filter(n => n !== target);
+              }
             } else if (target.harvestBerries()) {
               addResource('food', 12);
               addResource('coins', 4);
@@ -287,7 +304,6 @@ function update(dt) {
           }
         }
       } else {
-        // Если фермы пока нет — прогуливаются рядом с Мэрией
         c.wanderAngle += (Math.random() - 0.5) * dt * 2;
         c.x += Math.cos(c.wanderAngle) * 24 * dt;
         c.y += Math.sin(c.wanderAngle) * 24 * dt;
@@ -336,7 +352,6 @@ function drawSpriteOrFallback(img, x, y, size, sx, sy, fallbackColor, fallbackR)
   ctx.translate(x, y);
   ctx.scale(sx, sy);
 
-  // Мягкая тень
   ctx.beginPath();
   ctx.ellipse(0, fallbackR * 0.72, fallbackR * 0.85, fallbackR * 0.32, 0, 0, Math.PI * 2);
   ctx.fillStyle = 'rgba(0, 70, 110, 0.2)';
@@ -422,6 +437,14 @@ function buildSaveData() {
     cats: state.cats.map(c => ({
       x: Math.round(c.x), y: Math.round(c.y), type: c.type, job: c.job
     })),
+    nodes: state.nodes.map(n => ({
+      x: Math.round(n.x),
+      y: Math.round(n.y),
+      kind: n.kind,
+      hitsLeft: n.kind === 'berry' ? null : n.hitsLeft,
+      hasBerries: n.hasBerries,
+      regrowTimer: Math.round(n.regrowTimer)
+    })),
     updatedAt: Date.now()
   };
 }
@@ -450,6 +473,14 @@ function loadFromSave(save) {
         if (c.job) nc.job = c.job;
         return nc;
       });
+  }
+  if (Array.isArray(save.nodes)) {
+    state.nodes = save.nodes.map(n => {
+      const node = new ResourceNode(n.x, n.y, n.kind, n.hitsLeft);
+      node.hasBerries = n.hasBerries ?? true;
+      node.regrowTimer = n.regrowTimer ?? 0;
+      return node;
+    });
   }
 }
 
@@ -508,6 +539,7 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
   await saveNow();
   auth.logout();
   authPass.value = '';
+  accountMenu.classList.add('hidden');
   authOverlay.classList.remove('hidden');
 });
 window.addEventListener('beforeunload', () => {
