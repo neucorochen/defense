@@ -383,7 +383,7 @@ function render(dt) {
       const bushImg = n.hasBerries ? sprites.bush_full : sprites.bush_empty;
       drawSpriteOrFallback(bushImg, n.x, n.y, n.radius * 2.4, sx, sy, n.hasBerries ? '#ff5e7e' : '#4ade80', n.radius);
     } else {
-      drawGlossyCircle(n.x, n.y, n.radius, '#38bdf8', sx, sy);
+      drawSpriteOrFallback(sprites.ore, n.x, n.y, n.radius * 2.6, sx, sy, '#38bdf8', n.radius);
     }
   }
 
