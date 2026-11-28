@@ -46,14 +46,15 @@ export class Building {
 }
 
 export class ResourceNode {
-  constructor(x, y, kind) {
+  constructor(x, y, kind, hitsLeft = null) {
     this.x = x;
     this.y = y;
     this.kind = kind; // 'berry' | 'tree' | 'ore'
     this.radius = kind === 'tree' ? 36 : kind === 'berry' ? 28 : 22;
     this.isStatic = true;
-    this.hasBerries = true; // актуально для кустов
+    this.hasBerries = true;
     this.regrowTimer = 0;
+    this.hitsLeft = kind === 'berry' ? Infinity : (hitsLeft ?? CONFIG.NODE_MAX_HITS);
     this.jelly = new JellyBody(150, 9);
   }
 
@@ -63,5 +64,13 @@ export class ResourceNode {
     this.regrowTimer = CONFIG.BUSH_REGROW_TIME;
     this.jelly.squish(0.35);
     return true;
+  }
+
+  // Удар по дереву или руде: возвращает true, если объект разрушен
+  hit() {
+    if (this.kind === 'berry') return false;
+    this.hitsLeft -= 1;
+    this.jelly.squish(0.3);
+    return this.hitsLeft <= 0;
   }
 }
