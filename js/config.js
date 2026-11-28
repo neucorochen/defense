@@ -1,5 +1,5 @@
 export const CONFIG = {
-  FIREBASE_DB_URL: 'https://console.firebase.google.com/project/defense-7d99c/database/defense-7d99c-default-rtdb/data/~2F', // Твоя ссылка Firebase без слэша на конце
+  FIREBASE_DB_URL: 'https://defense-7d99c-default-rtdb.europe-west1.firebasedatabase.app/', // Твоя ссылка Firebase без слэша на конце
   WORLD_W: 2000,
   WORLD_H: 2000,
   TILE_SIZE: 80,
