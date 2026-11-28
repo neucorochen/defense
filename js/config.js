@@ -23,6 +23,7 @@ export const SPRITE_PATHS = {
   tree: './assets/Gemini_Generated_Image_7jadw97jadw97jad-Photoroom.png',
   bush_full: './assets/Gemini_Generated_Image_tgsi35tgsi35tgsi-Photoroom.png',
   bush_empty: './assets/Gemini_Generated_Image_f1pvmbf1pvmbf1pv-Photoroom.png'
+  ore: './assets/изображение-Photoroom(19).png'
 };
 
 export const UNITS = {
