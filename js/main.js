@@ -2,15 +2,17 @@ import { CONFIG, SPRITE_PATHS, UNITS, BUILDINGS } from './config.js';
 import { resolveSoftCollision } from './physics.js';
 import { Cat, Building, ResourceNode } from './entities.js';
 import { AuthManager } from './auth.js';
+import { TileMap } from './tiles.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const jobMenu = document.getElementById('jobMenu');
 const accountMenu = document.getElementById('accountMenu');
 const actionPanel = document.getElementById('actionPanel');
+const moveBtn = document.getElementById('moveBtn');
 const auth = new AuthManager();
 
-// Загрузка спрайтов с поддержкой русских имён и пробелов
+// Загрузка спрайтов
 const sprites = {};
 for (const [key, src] of Object.entries(SPRITE_PATHS)) {
   const img = new Image();
@@ -18,20 +20,24 @@ for (const [key, src] of Object.entries(SPRITE_PATHS)) {
   sprites[key] = img;
 }
 
-// Состояние города
 const state = {
   res: { coins: 120, wood: 60, ore: 40, food: 60 },
   camera: { x: 1000, y: 1000 },
+  tileMap: new TileMap(),
   cats: [],
   buildings: [],
   nodes: [],
   buildMode: null,
+  moveMode: false,
+  dragged: null, // { kind: 'building'|'node'|'sidewalk', ref, x, y, fromCol, fromRow }
   selectedCat: null,
   passiveTimer: 0,
-  foodTimer: 0
+  foodTimer: 0,
+  time: 0
 };
 
 function initCityWorld() {
+  state.tileMap.generateNatural();
   state.buildings = [new Building(1000, 1000, 'town_hall', true)];
   state.cats = [
     new Cat(930, 1070, 'worker'),
@@ -43,11 +49,14 @@ function initCityWorld() {
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
       const dist = 210 + Math.random() * 720;
-      state.nodes.push(new ResourceNode(
-        Math.round(1000 + Math.cos(angle) * dist),
-        Math.round(1000 + Math.sin(angle) * dist),
-        kind
-      ));
+      const x = Math.round(1000 + Math.cos(angle) * dist);
+      const y = Math.round(1000 + Math.sin(angle) * dist);
+      const { col, row } = state.tileMap.worldToGrid(x, y);
+      // Если ресурс попал на воду — меняем плитку под ним на траву
+      if (state.tileMap.get(col, row) === 'water') {
+        state.tileMap.set(col, row, 'grass');
+      }
+      state.nodes.push(new ResourceNode(x, y, kind));
     }
   }
 }
@@ -85,7 +94,7 @@ function screenToWorld(sx, sy) {
 }
 
 // --- УПРАВЛЕНИЕ (ПК + ТАЧ) ---
-let dragging = false;
+let draggingCamera = false;
 let lastPtr = { x: 0, y: 0 };
 let longPressTimer = null;
 
@@ -116,30 +125,84 @@ canvas.addEventListener('pointerdown', e => {
   accountMenu.classList.add('hidden');
   const worldPos = screenToWorld(e.clientX, e.clientY);
 
+  // 1. Режим перемещения объектов (здания, деревья, кусты, тротуары)
+  if (state.moveMode) {
+    const bHit = state.buildings.find(b => Math.hypot(b.x - worldPos.x, b.y - worldPos.y) <= b.radius + 12);
+    if (bHit) {
+      bHit.jelly.squish(0.35);
+      state.dragged = { kind: 'building', ref: bHit };
+      return;
+    }
+
+    const nHit = state.nodes.find(n =>
+      (n.kind === 'tree' || n.kind === 'berry') &&
+      Math.hypot(n.x - worldPos.x, n.y - worldPos.y) <= n.radius + 12
+    );
+    if (nHit) {
+      nHit.jelly.squish(0.35);
+      state.dragged = { kind: 'node', ref: nHit };
+      return;
+    }
+
+    const { col, row } = state.tileMap.worldToGrid(worldPos.x, worldPos.y);
+    if (state.tileMap.get(col, row) === 'sidewalk') {
+      state.tileMap.set(col, row, 'grass');
+      state.dragged = { kind: 'sidewalk', fromCol: col, fromRow: row, x: worldPos.x, y: worldPos.y };
+      return;
+    }
+  }
+
+  // 2. Режим строительства
   if (state.buildMode) {
+    if (state.buildMode === 'sidewalk') {
+      const { col, row } = state.tileMap.worldToGrid(worldPos.x, worldPos.y);
+      const current = state.tileMap.get(col, row);
+      const cost = CONFIG.SIDEWALK_COST.coins;
+      if (current !== 'water' && current !== 'sidewalk' && state.res.coins >= cost) {
+        state.res.coins -= cost;
+        state.tileMap.set(col, row, 'sidewalk');
+        saveNow();
+      }
+      return; // остаёмся в режиме тротуара, чтобы можно было класть дорожку подряд
+    }
+
     const spec = BUILDINGS[state.buildMode];
     const canAfford = Object.entries(spec.cost).every(([k, v]) => state.res[k] >= v);
     if (canAfford) {
       for (const [k, v] of Object.entries(spec.cost)) state.res[k] -= v;
       state.buildings.push(new Building(worldPos.x, worldPos.y, state.buildMode, false));
+      saveNow();
     }
     state.buildMode = null;
     document.querySelectorAll('.build').forEach(b => b.classList.remove('active-mode'));
     return;
   }
 
-  dragging = true;
+  // 3. Обычное перемещение камеры
+  draggingCamera = true;
   lastPtr = { x: e.clientX, y: e.clientY };
 
   clearTimeout(longPressTimer);
   longPressTimer = setTimeout(() => {
-    dragging = false;
+    draggingCamera = false;
     openJobMenuAt(e.clientX, e.clientY, worldPos);
   }, CONFIG.LONG_PRESS_MS);
 });
 
 canvas.addEventListener('pointermove', e => {
-  if (!dragging) return;
+  if (state.dragged) {
+    const worldPos = screenToWorld(e.clientX, e.clientY);
+    if (state.dragged.kind === 'sidewalk') {
+      state.dragged.x = worldPos.x;
+      state.dragged.y = worldPos.y;
+    } else {
+      state.dragged.ref.x = Math.max(60, Math.min(CONFIG.WORLD_W - 60, worldPos.x));
+      state.dragged.ref.y = Math.max(60, Math.min(CONFIG.WORLD_H - 60, worldPos.y));
+    }
+    return;
+  }
+
+  if (!draggingCamera) return;
   const dx = e.clientX - lastPtr.x;
   const dy = e.clientY - lastPtr.y;
   if (Math.hypot(dx, dy) > 6) clearTimeout(longPressTimer);
@@ -149,7 +212,23 @@ canvas.addEventListener('pointermove', e => {
 });
 
 window.addEventListener('pointerup', () => {
-  dragging = false;
+  if (state.dragged) {
+    if (state.dragged.kind === 'sidewalk') {
+      const { col, row } = state.tileMap.worldToGrid(state.dragged.x, state.dragged.y);
+      if (state.tileMap.get(col, row) !== 'water') {
+        state.tileMap.set(col, row, 'sidewalk');
+      } else {
+        // Возвращаем на старое место, если бросили в воду
+        state.tileMap.set(state.dragged.fromCol, state.dragged.fromRow, 'sidewalk');
+      }
+    } else {
+      state.dragged.ref.jelly.squish(0.3);
+    }
+    state.dragged = null;
+    saveNow(); // сразу сохраняем новое положение в аккаунт
+  }
+
+  draggingCamera = false;
   clearTimeout(longPressTimer);
 });
 
@@ -160,6 +239,16 @@ document.getElementById('accountBtn').addEventListener('click', () => {
 
 document.getElementById('shopBtn').addEventListener('click', () => {
   actionPanel.classList.toggle('hidden');
+});
+
+moveBtn.addEventListener('click', () => {
+  state.moveMode = !state.moveMode;
+  moveBtn.classList.toggle('active-mode', state.moveMode);
+  if (state.moveMode) {
+    state.buildMode = null;
+    document.querySelectorAll('.build').forEach(b => b.classList.remove('active-mode'));
+    actionPanel.classList.add('hidden');
+  }
 });
 
 jobMenu.addEventListener('click', e => {
@@ -185,10 +274,14 @@ document.querySelectorAll('[data-build]').forEach(btn => {
   btn.addEventListener('click', () => {
     const kind = btn.dataset.build;
     state.buildMode = state.buildMode === kind ? null : kind;
+    if (state.buildMode) {
+      state.moveMode = false;
+      moveBtn.classList.remove('active-mode');
+      actionPanel.classList.add('hidden');
+    }
     document.querySelectorAll('.build').forEach(b =>
       b.classList.toggle('active-mode', b.dataset.build === state.buildMode)
     );
-    if (state.buildMode) actionPanel.classList.add('hidden');
   });
 });
 
@@ -204,7 +297,9 @@ function findNearest(from, list, filterFn) {
 }
 
 function update(dt) {
-  // 1. Отрастание ягод на кустах
+  state.time += dt;
+
+  // 1. Отрастание ягод
   for (const n of state.nodes) {
     if (n.kind === 'berry' && !n.hasBerries) {
       n.regrowTimer -= dt;
@@ -222,7 +317,7 @@ function update(dt) {
     addResource('coins', 4);
   }
 
-  // 3. Постепенный расход еды жителями
+  // 3. Расход еды
   state.foodTimer += dt;
   if (state.foodTimer >= CONFIG.FOOD_TICK_SEC) {
     state.foodTimer = 0;
@@ -267,15 +362,11 @@ function update(dt) {
             } else if (c.job === 'miner') {
               addResource('ore', 1);
               addResource('coins', 1);
-              if (target.hit()) {
-                state.nodes = state.nodes.filter(n => n !== target);
-              }
+              if (target.hit()) state.nodes = state.nodes.filter(n => n !== target);
             } else if (c.job === 'lumberjack') {
               addResource('wood', 1);
               addResource('coins', 1);
-              if (target.hit()) {
-                state.nodes = state.nodes.filter(n => n !== target);
-              }
+              if (target.hit()) state.nodes = state.nodes.filter(n => n !== target);
             } else if (target.harvestBerries()) {
               addResource('food', 12);
               addResource('coins', 4);
@@ -284,7 +375,6 @@ function update(dt) {
         }
       }
     } else {
-      // Жёлтый котик и котик-кактус работают на Фермах с мясом
       const { best: farm, dist } = findNearest(c, state.buildings, b => b.kind === 'meat_farm' && b.built);
       if (farm) {
         if (dist > c.radius + farm.radius + 12) {
@@ -298,8 +388,7 @@ function update(dt) {
             c.workTimer = 0;
             c.jelly.squish(0.35);
             farm.jelly.squish(0.22);
-            const bonus = UNITS[c.type].workBonus;
-            addResource('food', bonus);
+            addResource('food', UNITS[c.type].workBonus);
             addResource('coins', 5);
           }
         }
@@ -313,14 +402,12 @@ function update(dt) {
     c._moving = moving;
   }
 
-  // Мягкие желейные коллизии между котиками
   for (let i = 0; i < state.cats.length; i++) {
     for (let j = i + 1; j < state.cats.length; j++) {
       resolveSoftCollision(state.cats[i], state.cats[j], dt);
     }
   }
 
-  // Обновление UI
   document.getElementById('res-coins').textContent = Math.floor(state.res.coins);
   document.getElementById('res-wood').textContent = Math.floor(state.res.wood);
   document.getElementById('res-ore').textContent = Math.floor(state.res.ore);
@@ -347,15 +434,17 @@ function drawGlossyCircle(x, y, r, color, sx = 1, sy = 1) {
   ctx.restore();
 }
 
-function drawSpriteOrFallback(img, x, y, size, sx, sy, fallbackColor, fallbackR) {
+function drawSpriteOrFallback(img, x, y, size, sx, sy, fallbackColor, fallbackR, withShadow = true) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(sx, sy);
 
-  ctx.beginPath();
-  ctx.ellipse(0, fallbackR * 0.72, fallbackR * 0.85, fallbackR * 0.32, 0, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(0, 70, 110, 0.2)';
-  ctx.fill();
+  if (withShadow) {
+    ctx.beginPath();
+    ctx.ellipse(0, fallbackR * 0.72, fallbackR * 0.85, fallbackR * 0.32, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0, 70, 110, 0.2)';
+    ctx.fill();
+  }
 
   if (img && img.complete && img.naturalWidth > 0) {
     ctx.drawImage(img, -size / 2, -size / 2, size, size);
@@ -373,24 +462,19 @@ function render(dt) {
   ctx.save();
   ctx.translate(w / 2 - state.camera.x, h / 2 - state.camera.y);
 
-  // Аква-сетка поля
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-  ctx.lineWidth = 1;
-  const step = 80;
-  const startX = Math.floor((state.camera.x - w / 2) / step) * step;
-  const startY = Math.floor((state.camera.y - h / 2) / step) * step;
-  ctx.beginPath();
-  for (let x = startX; x < state.camera.x + w / 2; x += step) {
-    ctx.moveTo(x, state.camera.y - h / 2);
-    ctx.lineTo(x, state.camera.y + h / 2);
-  }
-  for (let y = startY; y < state.camera.y + h / 2; y += step) {
-    ctx.moveTo(state.camera.x - w / 2, y);
-    ctx.lineTo(state.camera.x + w / 2, y);
-  }
-  ctx.stroke();
+  // 1. Плитки земли, воды, грязи и тротуаров
+  state.tileMap.render(ctx, state.camera, w, h, state.time);
 
-  // Природа (деревья, кусты, руда)
+  // 2. Перетаскиваемый тротуар (превью под курсором)
+  if (state.dragged && state.dragged.kind === 'sidewalk') {
+    const s = CONFIG.TILE_SIZE;
+    ctx.save();
+    ctx.globalAlpha = 0.8;
+    state.tileMap.drawTile(ctx, state.dragged.x - s / 2, state.dragged.y - s / 2, 'sidewalk', state.time);
+    ctx.restore();
+  }
+
+  // 3. Природа (деревья, кусты, руда)
   for (const n of state.nodes) {
     const { sx, sy } = n.jelly.update(dt);
     if (n.kind === 'tree') {
@@ -403,7 +487,7 @@ function render(dt) {
     }
   }
 
-  // Здания
+  // 4. Здания (БЕЗ тени)
   for (const b of state.buildings) {
     const { sx, sy } = b.jelly.update(dt);
     const spec = BUILDINGS[b.kind];
@@ -414,17 +498,10 @@ function render(dt) {
     ctx.translate(b.x, b.y);
     ctx.scale(sx, sy);
 
-    // Тень под зданием
-    ctx.beginPath();
-    ctx.ellipse(0, b.radius * 0.72, b.radius * 0.9, b.radius * 0.34, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(0, 70, 110, 0.22)';
-    ctx.fill();
-
     if (img && img.complete && img.naturalWidth > 0) {
       const targetW = b.radius * 2.4;
       const aspect = img.naturalHeight / img.naturalWidth;
       const targetH = targetW * aspect;
-      // Выравниваем по основанию, чтобы высокая Мэрия «стояла» на земле
       ctx.drawImage(img, -targetW / 2, b.radius * 0.85 - targetH, targetW, targetH);
     } else {
       drawGlossyCircle(0, 0, b.radius, spec.color);
@@ -436,7 +513,8 @@ function render(dt) {
     ctx.textAlign = 'center';
     ctx.fillText(b.built ? spec.name : `${spec.name} (строится)`, b.x, b.y + b.radius + 16);
   }
-  // Котики
+
+  // 5. Котики
   for (const c of state.cats) {
     const { sx, sy } = c.jelly.update(dt, c._moving);
     const img = sprites[c.getSpriteKey()];
@@ -450,6 +528,7 @@ function render(dt) {
 function buildSaveData() {
   return {
     res: { ...state.res },
+    tiles: state.tileMap.serialize(),
     buildings: state.buildings.map(b => ({
       x: Math.round(b.x), y: Math.round(b.y), kind: b.kind, hp: Math.round(b.hp), built: b.built
     })),
@@ -472,6 +551,7 @@ function loadFromSave(save) {
   initCityWorld();
   if (!save) return;
   if (save.res) state.res = { ...state.res, ...save.res };
+  if (save.tiles) state.tileMap.load(save.tiles);
   if (Array.isArray(save.buildings) && save.buildings.length > 0) {
     state.buildings = save.buildings
       .filter(b => BUILDINGS[b.kind])
