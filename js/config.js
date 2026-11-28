@@ -26,6 +26,11 @@ export const SPRITE_PATHS = {
   bush_full: './assets/Gemini_Generated_Image_tgsi35tgsi35tgsi-Photoroom.png',
   bush_empty: './assets/Gemini_Generated_Image_f1pvmbf1pvmbf1pv-Photoroom.png',
   ore: './assets/изображение-Photoroom(19).png'
+
+  // Здания
+  meat_farm: './assets/изображение-Photoroom(23).png',
+  storage: './assets/изображение-Photoroom(24).png',
+  town_hall: './assets/изображение-Photoroom(25).png'
 };
 
 export const UNITS = {
