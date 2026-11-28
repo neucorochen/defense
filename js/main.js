@@ -37,15 +37,16 @@ function initCityWorld() {
   ];
   state.nodes = [];
 
-  const kinds = ['berry', 'tree', 'ore'];
-  for (let i = 0; i < 48; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const dist = 210 + Math.random() * 720;
-    state.nodes.push(new ResourceNode(
-      1000 + Math.cos(angle) * dist,
-      1000 + Math.sin(angle) * dist,
-      kinds[i % 3]
-    ));
+  for (const [kind, count] of Object.entries(CONFIG.NODE_COUNTS)) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 210 + Math.random() * 720;
+      state.nodes.push(new ResourceNode(
+        Math.round(1000 + Math.cos(angle) * dist),
+        Math.round(1000 + Math.sin(angle) * dist),
+        kind
+      ));
+    }
   }
 }
 
