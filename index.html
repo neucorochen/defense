@@ -9,29 +9,50 @@
 <body>
   <canvas id="gameCanvas"></canvas>
 
-  <!-- Верхняя панель ресурсов -->
-  <header class="aero-panel top-bar">
-    <div class="stat">🪙 <span id="res-coins">120</span></div>
-    <div class="stat">🪵 <span id="res-wood">60</span></div>
-    <div class="stat">⛏️ <span id="res-ore">40</span></div>
-    <div class="stat">🍓 <span id="res-food">60</span></div>
-    <div class="stat">👤 <span id="player-name">Гость</span></div>
-    <button class="aero-btn small" id="saveBtn" title="Сохранить">💾</button>
-    <button class="aero-btn small" id="logoutBtn" title="Выйти">🚪</button>
-  </header>
+  <!-- Слева вверху: Монеты -->
+  <div class="aero-panel hud-coins">
+    <img class="coin-icon lg" src="./assets/Gemini_Generated_Image_e6rexze6rexze6re-Photoroom.jpg" alt="Монеты" />
+    <span id="res-coins">120</span>
+  </div>
 
-  <!-- Нижняя панель действий -->
-  <footer class="aero-panel bottom-bar">
+  <!-- Справа вверху: Иконка аккаунта и выпадающее меню -->
+  <div class="hud-account">
+    <button class="aero-panel icon-circle-btn" id="accountBtn" title="Аккаунт">👤</button>
+    <div id="accountMenu" class="aero-panel account-menu hidden">
+      <div class="account-name">👤 <span id="player-name">Гость</span></div>
+      <button class="aero-btn" id="saveBtn">💾 Сохранить</button>
+      <button class="aero-btn" id="logoutBtn">🚪 Выйти</button>
+    </div>
+  </div>
+
+  <!-- Слева внизу: Кнопка строительства и найма -->
+  <button class="aero-panel icon-square-btn hud-shop-btn" id="shopBtn" title="Строительство и жители">🏠</button>
+
+  <!-- Панель найма и строительства (открывается по кнопке слева внизу) -->
+  <div id="actionPanel" class="aero-panel action-panel hidden">
     <div class="btn-group">
-      <button class="aero-btn" data-spawn="worker">🐱 Житель (30🪙)</button>
-      <button class="aero-btn" data-spawn="yellow">🟡 Фермер-кальмар (55🪙)</button>
-      <button class="aero-btn" data-spawn="cactus">🌵 Фермер-кактус (55🪙)</button>
+      <button class="aero-btn" data-spawn="worker">
+        🐱 Житель (30 <img class="coin-icon sm" src="./assets/Gemini_Generated_Image_e6rexze6rexze6re-Photoroom.jpg" alt="" />)
+      </button>
+      <button class="aero-btn" data-spawn="yellow">
+        🟡 Фермер-кальмар (55 <img class="coin-icon sm" src="./assets/Gemini_Generated_Image_e6rexze6rexze6re-Photoroom.jpg" alt="" />)
+      </button>
+      <button class="aero-btn" data-spawn="cactus">
+        🌵 Фермер-кактус (55 <img class="coin-icon sm" src="./assets/Gemini_Generated_Image_e6rexze6rexze6re-Photoroom.jpg" alt="" />)
+      </button>
     </div>
     <div class="btn-group">
       <button class="aero-btn build" data-build="meat_farm">🥩 Ферма с мясом (45🪵 15⛏️)</button>
       <button class="aero-btn build" data-build="storage">🫧 Хранилище (60🪵 30⛏️)</button>
     </div>
-  </footer>
+  </div>
+
+  <!-- Справа внизу: Ресурсы -->
+  <div class="aero-panel hud-resources">
+    <div class="stat">🪵 <span id="res-wood">60</span></div>
+    <div class="stat">⛏️ <span id="res-ore">40</span></div>
+    <div class="stat">🍓 <span id="res-food">60</span></div>
+  </div>
 
   <!-- Контекстное меню профессий (ПКМ / долгое нажатие на телефоне) -->
   <div id="jobMenu" class="aero-panel job-menu hidden">
