@@ -1,11 +1,13 @@
 export const CONFIG = {
-  FIREBASE_DB_URL: '', // Вставь сюда свою ссылку Firebase без слэша на конце
+  FIREBASE_DB_URL: '', // Твоя ссылка Firebase без слэша на конце
   WORLD_W: 2000,
   WORLD_H: 2000,
   BASE_STORAGE_CAP: 300,
-  BUSH_REGROW_TIME: 16,      // через сколько секунд на кусте снова вырастут ягоды
-  FOOD_TICK_SEC: 4,          // как часто котики едят
-  FOOD_PER_CAT: 0.7,         // расход еды на одного котика за тик
+  NODE_COUNTS: { tree: 16, ore: 16, berry: 16 }, // фиксированное количество при создании аккаунта
+  NODE_MAX_HITS: 10,                             // ударов до исчезновения дерева/руды
+  BUSH_REGROW_TIME: 16,
+  FOOD_TICK_SEC: 4,
+  FOOD_PER_CAT: 0.7,
   LONG_PRESS_MS: 420,
   MAX_DPR: 2
 };
