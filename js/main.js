@@ -407,16 +407,35 @@ function render(dt) {
   for (const b of state.buildings) {
     const { sx, sy } = b.jelly.update(dt);
     const spec = BUILDINGS[b.kind];
+    const img = sprites[b.kind];
+
+    ctx.save();
     ctx.globalAlpha = b.built ? 1 : 0.6;
-    drawGlossyCircle(b.x, b.y, b.radius, spec.color, sx, sy);
-    ctx.globalAlpha = 1;
+    ctx.translate(b.x, b.y);
+    ctx.scale(sx, sy);
+
+    // Тень под зданием
+    ctx.beginPath();
+    ctx.ellipse(0, b.radius * 0.72, b.radius * 0.9, b.radius * 0.34, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0, 70, 110, 0.22)';
+    ctx.fill();
+
+    if (img && img.complete && img.naturalWidth > 0) {
+      const targetW = b.radius * 2.4;
+      const aspect = img.naturalHeight / img.naturalWidth;
+      const targetH = targetW * aspect;
+      // Выравниваем по основанию, чтобы высокая Мэрия «стояла» на земле
+      ctx.drawImage(img, -targetW / 2, b.radius * 0.85 - targetH, targetW, targetH);
+    } else {
+      drawGlossyCircle(0, 0, b.radius, spec.color);
+    }
+    ctx.restore();
 
     ctx.fillStyle = '#033f63';
     ctx.font = 'bold 12px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(b.built ? spec.name : `${spec.name} (строится)`, b.x, b.y + b.radius + 14);
+    ctx.fillText(b.built ? spec.name : `${spec.name} (строится)`, b.x, b.y + b.radius + 16);
   }
-
   // Котики
   for (const c of state.cats) {
     const { sx, sy } = c.jelly.update(dt, c._moving);
