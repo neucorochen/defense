@@ -144,3 +144,68 @@ html, body {
   .top-bar { font-size: 13px; gap: 8px; padding: 6px 10px; }
   .aero-btn { font-size: 12px; padding: 6px 10px; }
 }
+.aero-btn.small {
+  padding: 3px 9px;
+  font-size: 12px;
+}
+
+.auth-overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 50% 30%, rgba(168, 255, 120, 0.7), rgba(56, 182, 255, 0.85));
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.auth-card {
+  position: relative;
+  width: min(340px, 90vw);
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+
+.auth-card h2 {
+  margin: 0;
+  font-size: 24px;
+  color: #034078;
+}
+
+.auth-sub {
+  margin: 0 0 6px;
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.aero-input {
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 14px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #033f63;
+  outline: none;
+}
+
+.aero-input:focus {
+  box-shadow: 0 0 0 3px rgba(0, 196, 255, 0.45);
+}
+
+.auth-error {
+  color: #d90429;
+  font-size: 12px;
+  font-weight: 700;
+  min-height: 16px;
+}
+
+.auth-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 4px;
+}
