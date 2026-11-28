@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AeroCats: Желейная База</title>
+  <title>AeroCats: Лесной Город</title>
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
@@ -13,24 +13,23 @@
   <header class="aero-panel top-bar">
     <div class="stat">🪙 <span id="res-coins">120</span></div>
     <div class="stat">🪵 <span id="res-wood">60</span></div>
-    <div class="stat">💎 <span id="res-stone">40</span></div>
-    <div class="stat">🍓 <span id="res-food">50</span></div>
-    <div class="stat power">⚡ Сила: <span id="res-power">0</span></div>
+    <div class="stat">⛏️ <span id="res-ore">40</span></div>
+    <div class="stat">🍓 <span id="res-food">60</span></div>
+    <div class="stat">👤 <span id="player-name">Гость</span></div>
+    <button class="aero-btn small" id="saveBtn" title="Сохранить">💾</button>
+    <button class="aero-btn small" id="logoutBtn" title="Выйти">🚪</button>
   </header>
 
   <!-- Нижняя панель действий -->
   <footer class="aero-panel bottom-bar">
     <div class="btn-group">
-      <button class="aero-btn" data-spawn="worker">🐱 Рабочий (30🪙)</button>
-      <button class="aero-btn" data-spawn="ranged">🫧 Пузырь-боец (60🪙)</button>
-      <button class="aero-btn" data-spawn="melee">🌵 Кактус (55🪙)</button>
+      <button class="aero-btn" data-spawn="worker">🐱 Житель (30🪙)</button>
+      <button class="aero-btn" data-spawn="yellow">🟡 Фермер-кальмар (55🪙)</button>
+      <button class="aero-btn" data-spawn="cactus">🌵 Фермер-кактус (55🪙)</button>
     </div>
     <div class="btn-group">
-      <button class="aero-btn build" data-build="farm">🌱 Ферма (40🪵)</button>
-      <button class="aero-btn build" data-build="pen">🐟 Загон (50🪵 20💎)</button>
-      <button class="aero-btn build" data-build="storage">🫧 Склад (60🪵 30💎)</button>
-      <button class="aero-btn build" data-build="tower">🗼 Башня (50🪵 50💎)</button>
-      <button class="aero-btn raid" id="raidBtn" disabled>⚔️ Рейд (нужно 100⚡)</button>
+      <button class="aero-btn build" data-build="meat_farm">🥩 Ферма с мясом (45🪵 15⛏️)</button>
+      <button class="aero-btn build" data-build="storage">🫧 Хранилище (60🪵 30⛏️)</button>
     </div>
   </footer>
 
@@ -43,10 +42,19 @@
     <button class="aero-btn" data-job="lumberjack">🪓 Дровосек</button>
   </div>
 
-  <!-- Баннер режима рейда -->
-  <div id="raidBanner" class="aero-panel raid-banner hidden">
-    <span id="raidTargetName">Рейд на базу игрока</span>
-    <button class="aero-btn" id="retreatBtn">🏠 Вернуться домой</button>
+  <!-- Окно входа и регистрации -->
+  <div id="authOverlay" class="auth-overlay">
+    <div class="aero-panel auth-card">
+      <h2>🫧 AeroCats</h2>
+      <p class="auth-sub">Войди или создай аккаунт, чтобы сохранять свой город</p>
+      <input id="authLogin" class="aero-input" type="text" placeholder="Логин (от 3 символов)" autocomplete="username" />
+      <input id="authPass" class="aero-input" type="password" placeholder="Пароль (от 4 символов)" autocomplete="current-password" />
+      <div id="authError" class="auth-error"></div>
+      <div class="auth-actions">
+        <button class="aero-btn" id="loginBtn">Войти</button>
+        <button class="aero-btn build" id="registerBtn">Регистрация</button>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="./js/main.js"></script>
