@@ -8,12 +8,12 @@ export const CONFIG = {
 };
 
 export const SPRITE_PATHS = {
-  idle: './assets/cat_idle.png',
-  builder: './assets/cat_builder.png',
-  miner: './assets/cat_miner.png',
-  lumberjack: './assets/cat_lumberjack.png',
-  ranged: './assets/cat_ranged.png',
-  melee: './assets/cat_cactus.png'
+  idle: './assets/Снимок экрана 2026-11-28 163304-Photoroom.png',
+  builder: './assets/Gemini_Generated_Image_3zqo283zqo283zqo-Photoroom.png',
+  miner: './assets/Gemini_Generated_Image_h45zuhh45zuhh45z-Photoroom.png',
+  lumberjack: './assets/Gemini_Generated_Image_h2fzjzh2fzjzh2fz-Photoroom.png',
+  ranged: './assets/Gemini_Generated_Image_q1aywtq1aywtq1ay-Photoroom.png',
+  melee: './assets/Снимок экрана 2026-11-28 165929-Photoroom.png'
 };
 
 export const UNITS = {
